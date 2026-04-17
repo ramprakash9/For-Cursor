@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copado CI/CD Pipeline - Southwire Salesforce</title>
+<style>
+  :root {
+    --p: #0f4c81;
+    --bg: #f7f9fc;
+    --c: #ffffff;
+    --t: #1e293b;
+    --tm: #64748b;
+    --bd: #e2e8f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--t);
+    line-height: 1.6;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--p) 0%, #0a2f4e 100%);
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+  }
+  .header h1 { font-size: 1.8rem; font-weight: 700; }
+  .header p { opacity: 0.85; font-size: 1rem; margin-top: 0.3rem; }
+  .container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 2rem;
+  }
+  .card {
+    background: var(--c);
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid var(--bd);
+    margin-bottom: 2rem;
+  }
+  .card h2 {
+    font-size: 1.15rem;
+    color: var(--p);
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--bd);
+  }
+  #pipeline-diagram {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg);
+    border-radius: 8px;
+    border: 1px solid var(--bd);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--tm);
+  }
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .step-card {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--bd);
+    border-top: 4px solid;
+  }
+  .step-card.dev { border-top-color: #f9f9f9; border-top-color: #6366f1; }
+  .step-card.qa { border-top-color: #8b5cf6; }
+  .step-card.sit { border-top-color: #f59e0b; }
+  .step-card.uat { border-top-color: #10b981; }
+  .step-card.prod { border-top-color: #0ea5e9; }
+  .step-card h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .step-card p { font-size: 0.78rem; color: var(--tm); }
+  .footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--tm);
+    font-size: 0.78rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Copado CI/CD Pipeline</h1>
+  <p>Southwire Salesforce Release Management Flow</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Pipeline Flow Diagram</h2>
+    <div id="pipeline-diagram">
+      <pre class="mermaid">
+graph LR
+    %% Step 1: Development
+    subgraph Development ["Step 1: Development (Dev Org)"]
+        A["User Story<br/>US-101 Created"] --> B["Copado Creates:<br/>feature/US-101"]
+        B --> C["Developer<br/>Commits Changes"]
+        C --> D{"Peer<br/>Reviewed?"}
+    end
+
+    %% Step 2: QA
+    subgraph QA ["Step 2: Promote to QA"]
+        D -- "Yes" --> E["Merge:<br/>feature branches -> QA branch"]
+        E --> F["Deploy to<br/>QA Org"]
+        F --> G["QA Tests:<br/>Basic Validation"]
+    end
+
+    %% Step 3: SIT
+    subgraph SIT ["Step 3: Promote to SIT"]
+        G --> H["Merge:<br/>QA branch -> SIT branch"]
+        H --> I["Deploy to<br/>SIT Org"]
+        I --> J["SIT Tests:<br/>Integration & E2E"]
+    end
+
+    %% Step 4: UAT
+    subgraph UAT ["Step 4: Promote to UAT"]
+        J --> K["Merge:<br/>SIT branch -> UAT branch"]
+        K --> L["Deploy to<br/>UAT Org"]
+        L --> M["UAT Tests:<br/>Business Validation"]
+    end
+
+    %% Step 5: Production
+    subgraph PROD ["Step 5: Promote to Production"]
+        M --> N["Merge:<br/>UAT branch -> Main"]
+        N --> O["Deploy to<br/>Production"]
+    end
+
+    %% Rejection Path
+    D -- "No" --> C
+
+    %% Styling
+    style Development fill:#f3f0ff,stroke:#6366f1,stroke-width:2px,color:#1e293b
+    style QA fill:#f5f3ff,stroke:#8b5cf6,stroke-width:2px,color:#1e293b
+    style SIT fill:#fffbeb,stroke:#f59e0b,stroke-width:2px,color:#1e293b
+    style UAT fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#1e293b
+    style PROD fill:#e0f2fe,stroke:#0ea5e9,stroke-width:2px,color:#1e293b
+
+    style A fill:#e0e7ff,stroke:#6366f1,color:#1e293b
+    style B fill:#fef3c7,stroke:#d97706,color:#1e293b
+    style C fill:#e0e7ff,stroke:#6366f1,color:#1e293b
+    style D fill:#fce7f3,stroke:#ec4899,color:#1e293b
+    style E fill:#fef3c7,stroke:#d97706,color:#1e293b
+    style F fill:#dbeafe,stroke:#3b82f6,color:#1e293b
+    style G fill:#d1fae5,stroke:#10b981,color:#1e293b
+    style H fill:#fef3c7,stroke:#d97706,color:#1e293b
+    style I fill:#dbeafe,stroke:#3b82f6,color:#1e293b
+    style J fill:#d1fae5,stroke:#10b981,color:#1e293b
+    style K fill:#fef3c7,stroke:#d97706,color:#1e293b
+    style L fill:#dbeafe,stroke:#3b82f6,color:#1e293b
+    style M fill:#d1fae5,stroke:#10b981,color:#1e293b
+    style N fill:#fef3c7,stroke:#d97706,color:#1e293b
+    style O fill:#bbf7d0,stroke:#16a34a,stroke-width:3px,color:#1e293b
+      </pre>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#e0e7ff;border:2px solid #6366f1"></div> User Story / Developer Action</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#fef3c7;border:2px solid #d97706"></div> Git Merge (Branch Promotion)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#dbeafe;border:2px solid #3b82f6"></div> Deployment to Org</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#d1fae5;border:2px solid #10b981"></div> Testing / Validation Gate</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#fce7f3;border:2px solid #ec4899"></div> Decision Point</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#bbf7d0;border:2px solid #16a34a"></div> Production Release</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Pipeline Stage Details</h2>
+    <div class="steps">
+      <div class="step-card dev">
+        <h4>Step 1: Development</h4>
+        <p>User Story created in Copado. Feature branch <code>feature/US-XXX</code> auto-created. Developer commits metadata + code changes. Peer review required before promotion.</p>
+      </div>
+      <div class="step-card qa">
+        <h4>Step 2: QA</h4>
+        <p>Approved feature branches merged into QA branch. Deployed to QA org. QA team runs basic validation, regression checks, and logs bugs.</p>
+      </div>
+      <div class="step-card sit">
+        <h4>Step 3: SIT</h4>
+        <p>QA-validated changes merged into SIT branch. Deployed to SIT org. Integration testing and end-to-end scenarios executed (SAP, CPQ, Maps, Pardot).</p>
+      </div>
+      <div class="step-card uat">
+        <h4>Step 4: UAT</h4>
+        <p>SIT-passed changes merged into UAT branch. Deployed to UAT org. Business stakeholders perform user acceptance testing and sign-off.</p>
+      </div>
+      <div class="step-card prod">
+        <h4>Step 5: Production</h4>
+        <p>UAT-approved changes merged into Main branch. Copado deploys to Production with full validation. Post-deployment smoke tests confirm success.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Branch Strategy</h2>
+    <div id="branch-diagram">
+      <pre class="mermaid">
+gitgraph
+    commit id: "main (Production)"
+    branch qa
+    commit id: "QA baseline"
+    branch sit
+    commit id: "SIT baseline"
+    branch uat
+    commit id: "UAT baseline"
+
+    checkout qa
+    branch feature/US-101
+    commit id: "feat: Account field"
+    commit id: "feat: VR update"
+    checkout qa
+    merge feature/US-101 id: "PR merged" type: HIGHLIGHT
+
+    branch feature/US-102
+    commit id: "feat: Flow update"
+    checkout qa
+    merge feature/US-102 id: "PR merged" type: HIGHLIGHT
+
+    checkout sit
+    merge qa id: "QA -> SIT" type: HIGHLIGHT
+
+    checkout uat
+    merge sit id: "SIT -> UAT" type: HIGHLIGHT
+
+    checkout main
+    merge uat id: "UAT -> PROD" type: HIGHLIGHT
+    commit id: "v1.2 Released"
+      </pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Environment Matrix</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:.85rem">
+      <thead>
+        <tr style="background:#f1f5f9">
+          <th style="padding:.6rem .8rem;text-align:left;border-bottom:2px solid #e2e8f0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b">Environment</th>
+          <th style="padding:.6rem .8rem;text-align:left;border-bottom:2px solid #e2e8f0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b">Branch</th>
+          <th style="padding:.6rem .8rem;text-align:left;border-bottom:2px solid #e2e8f0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b">Purpose</th>
+          <th style="padding:.6rem .8rem;text-align:left;border-bottom:2px solid #e2e8f0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b">Who Tests</th>
+          <th style="padding:.6rem .8rem;text-align:left;border-bottom:2px solid #e2e8f0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b">Gate</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><strong>Dev Org</strong></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><code>feature/*</code></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Active development & unit testing</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Developers</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Peer Review</td></tr>
+        <tr><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><strong>QA Org</strong></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><code>qa</code></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Functional testing & bug validation</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">QA Team</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Test Pass Rate</td></tr>
+        <tr><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><strong>SIT Org</strong></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><code>sit</code></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Integration & end-to-end testing</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">QA + Integration Team</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">E2E Pass</td></tr>
+        <tr><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><strong>UAT Org</strong></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><code>uat</code></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Business acceptance testing</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Business Stakeholders</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Sign-off</td></tr>
+        <tr><td style="padding:.5rem .8rem;border-bottom:none"><strong>Production</strong></td><td style="padding:.5rem .8rem;border-bottom:none"><code>main</code></td><td style="padding:.5rem .8rem;border-bottom:none">Live environment</td><td style="padding:.5rem .8rem;border-bottom:none">Release Manager</td><td style="padding:.5rem .8rem;border-bottom:none">Deployment Approval</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>Southwire Salesforce &mdash; Copado CI/CD Pipeline Diagram &mdash; April 2026</p>
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'default',
+    flowchart: {
+      useMaxWidth: true,
+      htmlLabels: true,
+      curve: 'basis',
+      padding: 20,
+      nodeSpacing: 30,
+      rankSpacing: 50
+    },
+    gitGraph: {
+      showCommitLabel: true,
+      mainBranchName: 'main',
+      rotateCommitLabel: false
+    },
+    securityLevel: 'loose'
+  });
+</script>
+
+</body>
+</html>

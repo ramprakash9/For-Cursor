@@ -6,28 +6,34 @@
 <title>Copado CI/CD Pipeline - Southwire Salesforce</title>
 <style>
   :root {
-    --p: #0f4c81;
-    --bg: #f7f9fc;
+    --p: #2563eb;
+    --bg: #ffffff;
     --c: #ffffff;
-    --t: #1e293b;
-    --tm: #64748b;
-    --bd: #e2e8f0;
+    --t: #0f172a;
+    --tm: #475569;
+    --bd: #c7d2fe;
+    --accent: #7c3aed;
+    --success: #059669;
+    --warning: #d97706;
+    --glow: rgba(37, 99, 235, 0.08);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: var(--bg);
+    background: linear-gradient(180deg, #eef2ff 0%, #ffffff 40%);
     color: var(--t);
     line-height: 1.6;
+    min-height: 100vh;
   }
   .header {
-    background: linear-gradient(135deg, var(--p) 0%, #0a2f4e 100%);
+    background: linear-gradient(135deg, #3b82f6 0%, #7c3aed 50%, #ec4899 100%);
     color: #fff;
-    padding: 2.5rem 2rem 2rem;
+    padding: 3rem 2rem 2.5rem;
     text-align: center;
+    box-shadow: 0 4px 30px rgba(99, 102, 241, 0.3);
   }
-  .header h1 { font-size: 1.8rem; font-weight: 700; }
-  .header p { opacity: 0.85; font-size: 1rem; margin-top: 0.3rem; }
+  .header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; text-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+  .header p { opacity: 0.95; font-size: 1.05rem; margin-top: 0.4rem; font-weight: 300; }
   .container {
     max-width: 1200px;
     margin: 2rem auto;
@@ -35,18 +41,23 @@
   }
   .card {
     background: var(--c);
-    border-radius: 12px;
+    border-radius: 16px;
     padding: 2rem;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    box-shadow: 0 4px 24px rgba(99, 102, 241, 0.08), 0 1px 3px rgba(0,0,0,0.04);
     border: 1px solid var(--bd);
     margin-bottom: 2rem;
+    transition: box-shadow 0.3s ease;
+  }
+  .card:hover {
+    box-shadow: 0 8px 40px rgba(99, 102, 241, 0.14), 0 2px 6px rgba(0,0,0,0.06);
   }
   .card h2 {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     color: var(--p);
     margin-bottom: 1rem;
     padding-bottom: 0.75rem;
-    border-bottom: 2px solid var(--bd);
+    border-bottom: 3px solid #c7d2fe;
+    font-weight: 700;
   }
   #pipeline-diagram {
     display: flex;
@@ -58,49 +69,56 @@
     flex-wrap: wrap;
     gap: 1.5rem;
     margin-top: 1.5rem;
-    padding: 1rem 1.25rem;
-    background: var(--bg);
-    border-radius: 8px;
-    border: 1px solid var(--bd);
+    padding: 1.1rem 1.5rem;
+    background: linear-gradient(135deg, #eef2ff, #faf5ff);
+    border-radius: 12px;
+    border: 1px solid #c7d2fe;
   }
   .legend-item {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.82rem;
-    color: var(--tm);
+    font-size: 0.84rem;
+    color: var(--t);
+    font-weight: 500;
   }
   .legend-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
     flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
   }
   .steps {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
+    gap: 1.2rem;
     margin-top: 1.5rem;
   }
   .step-card {
-    background: var(--bg);
-    border-radius: 8px;
-    padding: 1rem 1.25rem;
+    background: linear-gradient(180deg, #fafbff 0%, #ffffff 100%);
+    border-radius: 12px;
+    padding: 1.2rem 1.4rem;
     border: 1px solid var(--bd);
-    border-top: 4px solid;
+    border-top: 5px solid;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .step-card.dev { border-top-color: #f9f9f9; border-top-color: #6366f1; }
-  .step-card.qa { border-top-color: #8b5cf6; }
-  .step-card.sit { border-top-color: #f59e0b; }
-  .step-card.uat { border-top-color: #10b981; }
-  .step-card.prod { border-top-color: #0ea5e9; }
-  .step-card h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
-  .step-card p { font-size: 0.78rem; color: var(--tm); }
+  .step-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.12);
+  }
+  .step-card.dev { border-top-color: #818cf8; }
+  .step-card.qa { border-top-color: #a78bfa; }
+  .step-card.sit { border-top-color: #fbbf24; }
+  .step-card.uat { border-top-color: #34d399; }
+  .step-card.prod { border-top-color: #38bdf8; }
+  .step-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--t); }
+  .step-card p { font-size: 0.8rem; color: var(--tm); line-height: 1.5; }
   .footer {
     text-align: center;
-    padding: 2rem;
+    padding: 2.5rem;
     color: var(--tm);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
   }
 </style>
 </head>
@@ -256,22 +274,22 @@ gitgraph
 
   <div class="card">
     <h2>Environment Matrix</h2>
-    <table style="width:100%;border-collapse:collapse;font-size:.85rem">
+    <table style="width:100%;border-collapse:collapse;font-size:.85rem;border-radius:12px;overflow:hidden">
       <thead>
-        <tr style="background:#f1f5f9">
-          <th style="padding:.6rem .8rem;text-align:left;border-bottom:2px solid #e2e8f0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b">Environment</th>
-          <th style="padding:.6rem .8rem;text-align:left;border-bottom:2px solid #e2e8f0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b">Branch</th>
-          <th style="padding:.6rem .8rem;text-align:left;border-bottom:2px solid #e2e8f0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b">Purpose</th>
-          <th style="padding:.6rem .8rem;text-align:left;border-bottom:2px solid #e2e8f0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b">Who Tests</th>
-          <th style="padding:.6rem .8rem;text-align:left;border-bottom:2px solid #e2e8f0;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b">Gate</th>
+        <tr style="background:linear-gradient(135deg,#3b82f6,#7c3aed)">
+          <th style="padding:.75rem 1rem;text-align:left;border-bottom:none;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#ffffff;font-weight:600">Environment</th>
+          <th style="padding:.75rem 1rem;text-align:left;border-bottom:none;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#ffffff;font-weight:600">Branch</th>
+          <th style="padding:.75rem 1rem;text-align:left;border-bottom:none;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#ffffff;font-weight:600">Purpose</th>
+          <th style="padding:.75rem 1rem;text-align:left;border-bottom:none;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#ffffff;font-weight:600">Who Tests</th>
+          <th style="padding:.75rem 1rem;text-align:left;border-bottom:none;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#ffffff;font-weight:600">Gate</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><strong>Dev Org</strong></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><code>feature/*</code></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Active development & unit testing</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Developers</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Peer Review</td></tr>
-        <tr><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><strong>QA Org</strong></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><code>qa</code></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Functional testing & bug validation</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">QA Team</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Test Pass Rate</td></tr>
-        <tr><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><strong>SIT Org</strong></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><code>sit</code></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Integration & end-to-end testing</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">QA + Integration Team</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">E2E Pass</td></tr>
-        <tr><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><strong>UAT Org</strong></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0"><code>uat</code></td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Business acceptance testing</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Business Stakeholders</td><td style="padding:.5rem .8rem;border-bottom:1px solid #e2e8f0">Sign-off</td></tr>
-        <tr><td style="padding:.5rem .8rem;border-bottom:none"><strong>Production</strong></td><td style="padding:.5rem .8rem;border-bottom:none"><code>main</code></td><td style="padding:.5rem .8rem;border-bottom:none">Live environment</td><td style="padding:.5rem .8rem;border-bottom:none">Release Manager</td><td style="padding:.5rem .8rem;border-bottom:none">Deployment Approval</td></tr>
+        <tr style="background:#eef2ff"><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe"><strong>Dev Org</strong></td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe"><code style="background:#e0e7ff;padding:2px 6px;border-radius:4px;color:#4338ca">feature/*</code></td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">Active development & unit testing</td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">Developers</td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">Peer Review</td></tr>
+        <tr style="background:#faf5ff"><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe"><strong>QA Org</strong></td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe"><code style="background:#ede9fe;padding:2px 6px;border-radius:4px;color:#6d28d9">qa</code></td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">Functional testing & bug validation</td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">QA Team</td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">Test Pass Rate</td></tr>
+        <tr style="background:#fffbeb"><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe"><strong>SIT Org</strong></td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe"><code style="background:#fef3c7;padding:2px 6px;border-radius:4px;color:#b45309">sit</code></td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">Integration & end-to-end testing</td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">QA + Integration Team</td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">E2E Pass</td></tr>
+        <tr style="background:#ecfdf5"><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe"><strong>UAT Org</strong></td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe"><code style="background:#d1fae5;padding:2px 6px;border-radius:4px;color:#065f46">uat</code></td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">Business acceptance testing</td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">Business Stakeholders</td><td style="padding:.65rem 1rem;border-bottom:1px solid #c7d2fe">Sign-off</td></tr>
+        <tr style="background:#e0f2fe"><td style="padding:.65rem 1rem;border-bottom:none"><strong>Production</strong></td><td style="padding:.65rem 1rem;border-bottom:none"><code style="background:#bae6fd;padding:2px 6px;border-radius:4px;color:#0369a1">main</code></td><td style="padding:.65rem 1rem;border-bottom:none">Live environment</td><td style="padding:.65rem 1rem;border-bottom:none">Release Manager</td><td style="padding:.65rem 1rem;border-bottom:none">Deployment Approval</td></tr>
       </tbody>
     </table>
   </div>
